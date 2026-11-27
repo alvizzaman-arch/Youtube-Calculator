@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#2563eb">
+<title>YouTube Income Calculator</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg:#f3f6fc; --card:#ffffff; --text:#172033; --muted:#64748b;
+  --border:#e2e8f0; --field:#ffffff; --accent:#2563eb; --accent-soft:#eff6ff;
+  --shadow:0 12px 34px rgba(15,23,42,.07); --success:#087443;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg:#0b1220; --card:#151f31; --text:#e7edf8; --muted:#a5b2c7;
+  --border:#2a3850; --field:#0f1929; --accent:#75a7ff; --accent-soft:#1b3152;
+  --shadow:0 12px 34px rgba(0,0,0,.22); --success:#6ee7a8;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;transition:background .2s,color .2s}
+.wrap{width:min(760px,100%);margin:0 auto;padding:22px 16px 40px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
+.brand{display:flex;align-items:center;gap:11px}
+.logo{width:42px;height:42px;border-radius:13px;background:var(--accent);display:grid;place-items:center;color:white;font-size:20px;font-weight:800}
+h1{font-size:clamp(20px,4vw,27px);margin:0;letter-spacing:-.5px}
+.subtitle{font-size:13px;color:var(--muted);margin-top:3px}
+.actions{display:flex;gap:8px}
+.icon-btn,.lang-btn{border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:11px;padding:9px 11px;font-weight:650;cursor:pointer}
+.card{background:var(--card);border:1px solid var(--border);border-radius:19px;padding:20px;box-shadow:var(--shadow);margin-bottom:15px}
+.section-title{font-size:17px;font-weight:750;margin:0 0 14px}
+.mode-tabs{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.mode-btn{padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--field);color:var(--text);font-weight:700;cursor:pointer}
+.mode-btn.active{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+label{display:block;font-size:13px;font-weight:650;margin-bottom:7px;color:var(--muted)}
+input{width:100%;min-width:0;padding:12px 13px;border:1px solid var(--border);border-radius:11px;background:var(--field);color:var(--text);font:inherit;font-size:16px;outline:none}
+input:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent)}
+.field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.field{min-width:0}
+.full{grid-column:1/-1}
+.helper{font-size:12px;color:var(--muted);margin-top:6px}
+.results{background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 22%,var(--border));border-radius:15px;padding:17px;margin-top:17px}
+.result-label{font-size:13px;color:var(--muted);font-weight:650}
+.result-value{font-size:clamp(26px,6vw,35px);font-weight:800;letter-spacing:-.7px;margin:3px 0;color:var(--accent);overflow-wrap:anywhere}
+.result-bdt{font-size:18px;font-weight:750;margin-top:5px}
+.result-caption{font-size:12px;color:var(--muted);margin-top:5px}
+.reset-row{display:flex;justify-content:flex-end;margin-top:15px}
+.reset-btn{border:1px solid var(--border);background:var(--field);color:var(--text);padding:10px 16px;border-radius:11px;font-weight:700;cursor:pointer}
+.video-list{display:grid;gap:13px;margin-top:16px}
+.video-card{border:1px solid var(--border);border-radius:14px;padding:15px;background:var(--field)}
+.video-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;font-weight:750}
+.video-number{font-size:14px;color:var(--accent)}
+.video-earning{font-size:12px;color:var(--muted)}
+.note{font-size:12px;color:var(--muted);line-height:1.6;margin:13px 2px 0}
+.hidden{display:none!important}
+@media(max-width:520px){.wrap{padding:16px 12px 30px}.card{padding:16px}.field-grid{gap:11px}.actions{gap:6px}.icon-btn,.lang-btn{padding:8px 9px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo">▶</div>
+      <div><h1 data-i18n="title">YouTube আয় ক্যালকুলেটর</h1><div class="subtitle" data-i18n="subtitle">আপনার ভিডিওর আনুমানিক আয় হিসাব করুন</div></div>
+    </div>
+    <div class="actions">
+      <button class="lang-btn" id="langBtn" type="button" aria-label="Change language">EN</button>
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle theme">☾</button>
+    </div>
+  </header>
+
+  <section class="card">
+    <h2 class="section-title" data-i18n="chooseMode">ক্যালকুলেটর মোড</h2>
+    <div class="mode-tabs">
+      <button class="mode-btn active" id="basicTab" type="button" data-i18n="basic">বেসিক</button>
+      <button class="mode-btn" id="advancedTab" type="button" data-i18n="advanced">এডভান্স</button>
+    </div>
+  </section>
+
+  <section class="card" id="basicPanel">
+    <h2 class="section-title" data-i18n="basicTitle">বেসিক ক্যালকুলেটর</h2>
+    <div class="field-grid">
+      <div class="field">
+        <label for="basicViews" data-i18n="views">মোট ভিউ</label>
+        <input id="basicViews" type="number" min="0" step="any" inputmode="decimal" value="100000">
+      </div>
+      <div class="field">
+        <label for="basicRpm" data-i18n="rpm">RPM (USD)</label>
+        <input id="basicRpm" type="number" min="0" step="any" inputmode="decimal" value="2">
+      </div>
+      <div class="field full">
+        <label for="rate" data-i18n="rate">১ USD = কত টাকা (BDT)</label>
+        <input id="rate" type="number" min="0" step="any" inputmode="decimal" value="125.364">
+      </div>
+    </div>
+    <div class="results" aria-live="polite">
+      <div class="result-label" data-i18n="estimatedIncome">আনুমানিক আয় (USD)</div>
+      <div class="result-value" id="basicUsd">$200.00</div>
+      <div class="result-bdt" id="basicBdt">৳25,072.80</div>
+      <div class="result-caption" data-i18n="bdtEquivalent">বাংলাদেশি টাকায় আনুমানিক আয়</div>
+    </div>
+    <div class="reset-row"><button class="reset-btn" id="basicReset" type="button" data-i18n="reset">রিসেট</button></div>
+  </section>
+
+  <section class="card hidden" id="advancedPanel">
+    <h2 class="section-title" data-i18n="advancedTitle">এডভান্স ক্যালকুলেটর</h2>
+    <div class="field">
+      <label for="videoCount" data-i18n="videoCount">ভিডিও সংখ্যা (সর্বোচ্চ ১৫)</label>
+      <input id="videoCount" type="number" min="1" max="15" step="1" inputmode="numeric" placeholder="যেমন: 4">
+      <div class="helper" data-i18n="countHint">১ থেকে ১৫ পর্যন্ত ভিডিও সংখ্যা লিখুন।</div>
+    </div>
+    <div class="field" style="margin-top:15px">
+      <label for="advancedRate" data-i18n="rate">১ USD = কত টাকা (BDT)</label>
+      <input id="advancedRate" type="number" min="0" step="any" inputmode="decimal" value="125.364">
+    </div>
+    <div class="video-list" id="videoList"></div>
+    <div class="results" aria-live="polite">
+      <div class="result-label" data-i18n="totalIncome">সব ভিডিওর মোট আয় (USD)</div>
+      <div class="result-value" id="advancedUsd">$0.00</div>
+      <div class="result-bdt" id="advancedBdt">৳0.00</div>
+      <div class="result-caption" data-i18n="bdtEquivalent">বাংলাদেশি টাকায় আনুমানিক আয়</div>
+    </div>
+    <div class="reset-row"><button class="reset-btn" id="advancedReset" type="button" data-i18n="reset">রিসেট</button></div>
+    <p class="note" data-i18n="advancedNote">প্রতিটি ভিডিওর ভিউ ও RPM আলাদা করে দিন। আয় স্বয়ংক্রিয়ভাবে যোগ হবে।</p>
+  </section>
+  <p class="note" data-i18n="disclaimer">এটি একটি আনুমানিক হিসাব। প্রকৃত YouTube আয় দেশ, বিজ্ঞাপন, কনটেন্ট ও অন্যান্য বিষয়ের ওপর নির্ভর করে।</p>
+</div>
+
+<script>
+(() => {
+  const translations = {
+    bn: {
+      title:"YouTube আয় ক্যালকুলেটর", subtitle:"আপনার ভিডিওর আনুমানিক আয় হিসাব করুন",
+      chooseMode:"ক্যালকুলেটর মোড", basic:"বেসিক", advanced:"এডভান্স",
+      basicTitle:"বেসিক ক্যালকুলেটর", advancedTitle:"এডভান্স ক্যালকুলেটর",
+      views:"মোট ভিউ", rpm:"RPM (USD)", rate:"১ USD = কত টাকা (BDT)",
+      estimatedIncome:"আনুমানিক আয় (USD)", bdtEquivalent:"বাংলাদেশি টাকায় আনুমানিক আয়",
+      reset:"রিসেট", videoCount:"ভিডিও সংখ্যা (সর্বোচ্চ ১৫)",
+      countHint:"১ থেকে ১৫ পর্যন্ত ভিডিও সংখ্যা লিখুন।", totalIncome:"সব ভিডিওর মোট আয় (USD)",
+      video:"ভিডিও", videoViews:"ভিউ", videoRpm:"RPM (USD)",
+      advancedNote:"প্রতিটি ভিডিওর ভিউ ও RPM আলাদা করে দিন। আয় স্বয়ংক্রিয়ভাবে যোগ হবে।",
+      disclaimer:"এটি একটি আনুমানিক হিসাব। প্রকৃত YouTube আয় দেশ, বিজ্ঞাপন, কনটেন্ট ও অন্যান্য বিষয়ের ওপর নির্ভর করে।",
+      invalidCount:"ভিডিও সংখ্যা ১ থেকে ১৫-এর মধ্যে হতে হবে।"
+    },
+    en: {
+      title:"YouTube Income Calculator", subtitle:"Estimate the income from your videos",
+      chooseMode:"Calculator mode", basic:"Basic", advanced:"Advanced",
+      basicTitle:"Basic Calculator", advancedTitle:"Advanced Calculator",
+      views:"Total views", rpm:"RPM (USD)", rate:"1 USD = BDT",
+      estimatedIncome:"Estimated income (USD)", bdtEquivalent:"Approximate income in Bangladeshi Taka",
+      reset:"Reset", videoCount:"Number of videos (maximum 15)",
+      countHint:"Enter a number from 1 to 15.", totalIncome:"Total income from all videos (USD)",
+      video:"Video", videoViews:"Views", videoRpm:"RPM (USD)",
+      advancedNote:"Enter views and RPM separately for each video. Income is added automatically.",
+      disclaimer:"This is an estimate. Actual YouTube income depends on country, ads, content, and other factors.",
+      invalidCount:"Video count must be between 1 and 15."
+    }
+  };
+
+  let language = localStorage.getItem("ytcalc-language") || "bn";
+  let theme = localStorage.getItem("ytcalc-theme") || "light";
+  let currentMode = "basic";
+  let videoData = [];
+
+  const $ = id => document.getElementById(id);
+  const number = value => {
+    const n = Number(value);
+    return Number.isFinite(n) && n > 0 ? n : 0;
+  };
+  const money = (value, currency) => new Intl.NumberFormat(language === "bn" ? "bn-BD" : "en-US", {
+    style:"currency", currency, minimumFractionDigits:2, maximumFractionDigits:2
+  }).format(Number.isFinite(value) ? value : 0);
+  const t = key => translations[language][key];
+
+  function applyLanguage() {
+    document.documentElement.lang = language;
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      el.textContent = t(el.dataset.i18n);
+    });
+    $("langBtn").textContent = language === "bn" ? "EN" : "বাংলা";
+    $("videoCount").placeholder = language === "bn" ? "যেমন: 4" : "e.g. 4";
+    renderVideos();
+    calculateBasic();
+    calculateAdvanced();
+    localStorage.setItem("ytcalc-language", language);
+  }
+
+  function applyTheme() {
+    document.documentElement.dataset.theme = theme;
+    $("themeBtn").textContent = theme === "dark" ? "☀" : "☾";
+    $("themeBtn").setAttribute("aria-label", theme === "dark" ? "Switch to light mode" : "Switch to dark mode");
+    localStorage.setItem("ytcalc-theme", theme);
+  }
+
+  function setMode(mode) {
+    currentMode = mode;
+    $("basicPanel").classList.toggle("hidden", mode !== "basic");
+    $("advancedPanel").classList.toggle("hidden", mode !== "advanced");
+    $("basicTab").classList.toggle("active", mode === "basic");
+    $("advancedTab").classList.toggle("active", mode === "advanced");
+  }
+
+  function calculateBasic() {
+    const income = number($("basicViews").value) / 1000 * number($("basicRpm").value);
+    $("basicUsd").textContent = money(income, "USD");
+    $("basicBdt").textContent = money(income * number($("rate").value), "BDT");
+  }
+
+  function calculateAdvanced() {
+    const total = videoData.reduce((sum, item) => sum + number(item.views) / 1000 * number(item.rpm), 0);
+    $("advancedUsd").textContent = money(total, "USD");
+    $("advancedBdt").textContent = money(total * number($("advancedRate").value), "BDT");
+    videoData.forEach((item, index) => {
+      const out = document.getElementById(`videoEarn${index}`);
+      if (out) out.textContent = money(number(item.views) / 1000 * number(item.rpm), "USD");
+    });
+  }
+
+  function renderVideos() {
+    const list = $("videoList");
+    list.innerHTML = "";
+    videoData.forEach((item, index) => {
+      const card = document.createElement("div");
+      card.className = "video-card";
+      card.innerHTML = `
+        <div class="video-head">
+          <span class="video-number">${t("video")} ${index + 1}</span>
+          <span class="video-earning" id="videoEarn${index}">$0.00</span>
+        </div>
+        <div class="field-grid">
+          <div class="field">
+            <label for="videoViews${index}">${t("videoViews")}</label>
+            <input id="videoViews${index}" type="number" min="0" step="any" inputmode="decimal" value="${escapeAttr(item.views)}">
+          </div>
+          <div class="field">
+            <label for="videoRpm${index}">${t("videoRpm")}</label>
+            <input id="videoRpm${index}" type="number" min="0" step="any" inputmode="decimal" value="${escapeAttr(item.rpm)}">
+          </div>
+        </div>`;
+      list.appendChild(card);
+      card.querySelector(`#videoViews${index}`).addEventListener("input", e => {
+        videoData[index].views = e.target.value;
+        calculateAdvanced();
+      });
+      card.querySelector(`#videoRpm${index}`).addEventListener("input", e => {
+        videoData[index].rpm = e.target.value;
+        calculateAdvanced();
+      });
+    });
+    calculateAdvanced();
+  }
+
+  function escapeAttr(value) {
+    return String(value ?? "").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+  }
+
+  function changeVideoCount() {
+    const raw = $("videoCount").value.trim();
+    if (raw === "") {
+      videoData = [];
+      renderVideos();
+      return;
+    }
+    let count = Math.floor(Number(raw));
+    if (!Number.isFinite(count)) count = 1;
+    count = Math.max(1, Math.min(15, count));
+    $("videoCount").value = count;
+    if (videoData.length < count) {
+      while (videoData.length < count) videoData.push({views:"", rpm:""});
+    } else if (videoData.length > count) {
+      videoData = videoData.slice(0, count);
+    }
+    renderVideos();
+  }
+
+  ["basicViews","basicRpm","rate"].forEach(id => $(id).addEventListener("input", calculateBasic));
+  $("advancedRate").addEventListener("input", calculateAdvanced);
+  $("videoCount").addEventListener("input", changeVideoCount);
+  $("basicTab").addEventListener("click", () => setMode("basic"));
+  $("advancedTab").addEventListener("click", () => setMode("advanced"));
+  $("langBtn").addEventListener("click", () => {
+    language = language === "bn" ? "en" : "bn";
+    applyLanguage();
+  });
+  $("themeBtn").addEventListener("click", () => {
+    theme = theme === "light" ? "dark" : "light";
+    applyTheme();
+  });
+  $("basicReset").addEventListener("click", () => {
+    $("basicViews").value = 0;
+    $("basicRpm").value = 0;
+    calculateBasic();
+  });
+  $("advancedReset").addEventListener("click", () => {
+    videoData = [];
+    $("videoCount").value = "";
+    renderVideos();
+    calculateAdvanced();
+    $("videoCount").focus();
+  });
+
+  applyTheme();
+  applyLanguage();
+  setMode("basic");
+})();
+</script>
+</body>
+</html>
